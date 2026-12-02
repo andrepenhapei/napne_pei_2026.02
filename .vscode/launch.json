@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Django: executar servidor",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}\\backend\\manage.py",
+      "args": [
+        "runserver",
+        "--noreload"
+      ],
+      "django": true,
+      "envFile": "${workspaceFolder}\\backend\\.env",
+      "env": {
+        "DJANGO_SETTINGS_MODULE": "napne_pei_2026_02.settings"
+      },
+      "cwd": "${workspaceFolder}\\backend",
+      "justMyCode": true
+    }
+  ]
+}
