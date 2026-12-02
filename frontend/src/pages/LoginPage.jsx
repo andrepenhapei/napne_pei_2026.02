@@ -23,9 +23,14 @@ export default function LoginPage({ onLoginSuccess, setAlert, googleOAuthEnabled
       const { data } = await api.post('/auth/demo/', { email });
       onLoginSuccess(data);
     } catch (err) {
+      const message = !err.response
+        ? 'Não foi possível conectar ao backend. Verifique se o servidor está ativo e se VITE_API_URL aponta para a API correta.'
+        : err.response.status === 404
+          ? 'Perfil de demonstração não encontrado. No diretório backend, execute: python manage.py seed_mvp.'
+          : err.response.data?.detail || 'Falha ao entrar com o perfil de demonstração.';
       setAlert({
         type: 'error',
-        text: 'Execute o comando python manage.py seed_mvp no backend para habilitar os perfis de demonstração.',
+        text: message,
       });
     }
   };
@@ -33,23 +38,15 @@ export default function LoginPage({ onLoginSuccess, setAlert, googleOAuthEnabled
   return (
     <div className="card" style={{ maxWidth: '480px', margin: '3rem auto', textAlign: 'center' }}>
       <h2 className="card-title">Acesso ao Sistema PEI</h2>
-      <p style={{ marginBottom: '1.5rem', color: '#495057' }}>
-        Utilize sua conta institucional Google para acessar os planos educacionais individualizados.
-      </p>
 
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.5rem' }}>
-        {googleOAuthEnabled ? (
+      {googleOAuthEnabled && (
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.5rem' }}>
           <GoogleLogin
             onSuccess={handleGoogleSuccess}
             onError={() => setAlert({ type: 'error', text: 'Erro na comunicação com o Google OAuth.' })}
           />
-        ) : (
-          <p role="status">
-            Client ID Google ausente ou inválido. Use o OAuth Client ID do Google
-            Cloud (terminado em apps.googleusercontent.com) no frontend e backend.
-          </p>
-        )}
-      </div>
+        </div>
+      )}
 
       <hr style={{ margin: '1.5rem 0', borderColor: '#eee' }} />
       <p style={{ fontSize: '0.85rem', color: '#6c757d', marginBottom: '0.75rem' }}>
