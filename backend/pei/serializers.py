@@ -17,6 +17,12 @@ class UsuarioSerializer(serializers.ModelSerializer):
         return obj.get_full_name() or obj.email
 
 
+class CursoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Curso
+        fields = ['id', 'codigo', 'nome']
+
+
 class DisciplinaSerializer(serializers.ModelSerializer):
     curso_nome = serializers.CharField(source='curso.nome', read_only=True)
 
@@ -30,7 +36,7 @@ class EstudanteSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Estudante
-        fields = ['id', 'nome', 'matricula', 'curso', 'curso_nome', 'email']
+        fields = ['id', 'nome', 'matricula', 'curso', 'curso_nome', 'email', 'ingresso']
 
 
 class RegistroPedagogicoSerializer(serializers.ModelSerializer):

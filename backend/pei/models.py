@@ -14,6 +14,7 @@ class Usuario(AbstractUser):
         default=Perfil.PROFESSOR
     )
     siape = models.CharField(max_length=20, blank=True, null=True)
+    area = models.CharField(max_length=150, blank=True, default='')
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
@@ -44,6 +45,7 @@ class Estudante(models.Model):
     matricula = models.CharField(max_length=30, unique=True)
     curso = models.ForeignKey(Curso, on_delete=models.PROTECT, related_name='estudantes')
     email = models.EmailField(blank=True)
+    ingresso = models.CharField(max_length=20, blank=True, default='')
 
     def __str__(self):
         return f"{self.nome} ({self.matricula})"

@@ -1,9 +1,28 @@
 // frontend/src/pages/LoginPage.jsx
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import api from '../services/api';
 
 export default function LoginPage({ onLoginSuccess, setAlert, googleOAuthEnabled }) {
+  const [professores, setProfessores] = useState([]);
+  const [mostrarProfessores, setMostrarProfessores] = useState(false);
+  const [professorEmail, setProfessorEmail] = useState('');
+  const [senha, setSenha] = useState('');
+
+  useEffect(() => {
+    api.get('/auth/professores/')
+      .then(({ data }) => {
+        setProfessores(data);
+        if (data.length > 0) setProfessorEmail(data[0].email);
+      })
+      .catch(() => {
+        setAlert({
+          type: 'error',
+          text: 'Não foi possível carregar os professores cadastrados.',
+        });
+      });
+  }, [setAlert]);
+
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
       const { data } = await api.post('/auth/google/', {
@@ -14,6 +33,22 @@ export default function LoginPage({ onLoginSuccess, setAlert, googleOAuthEnabled
       setAlert({
         type: 'error',
         text: err.response?.data?.detail || 'Falha ao autenticar com a conta Google.',
+      });
+    }
+  };
+
+  const handleProfessorLogin = async (event) => {
+    event.preventDefault();
+    try {
+      const { data } = await api.post('/auth/professor/', {
+        email: professorEmail,
+        password: senha,
+      });
+      onLoginSuccess(data);
+    } catch (err) {
+      setAlert({
+        type: 'error',
+        text: err.response?.data?.detail || 'Falha ao entrar como professor.',
       });
     }
   };
@@ -63,11 +98,50 @@ export default function LoginPage({ onLoginSuccess, setAlert, googleOAuthEnabled
         <button
           type="button"
           className="btn btn-outline"
-          onClick={() => handleDemoLogin('prof.silva@ifrs.edu.br')}
+          onClick={() => setMostrarProfessores((mostrar) => !mostrar)}
         >
-          Entrar como Prof. Carlos
+          Entrar como professor
         </button>
       </div>
+
+      {mostrarProfessores && (
+        <form onSubmit={handleProfessorLogin} style={{ marginTop: '1.25rem', textAlign: 'left' }}>
+          <div className="form-group">
+            <label htmlFor="professor-login">Professor cadastrado</label>
+            <select
+              id="professor-login"
+              className="form-control"
+              value={professorEmail}
+              onChange={(event) => setProfessorEmail(event.target.value)}
+              disabled={professores.length === 0}
+            >
+              {professores.length === 0 && <option value="">Nenhum professor cadastrado</option>}
+              {professores.map((professor) => (
+                <option key={professor.id} value={professor.email}>
+                  {professor.nome_completo} - {professor.siape || 'Sem SIAPE'}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="professor-senha">Senha</label>
+            <input
+              id="professor-senha"
+              type="password"
+              className="form-control"
+              value={senha}
+              onChange={(event) => setSenha(event.target.value)}
+              placeholder="Digite a senha cadastrada"
+              required
+            />
+          </div>
+
+          <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+            Entrar
+          </button>
+        </form>
+      )}
     </div>
   );
 }

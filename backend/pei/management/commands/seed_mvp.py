@@ -16,6 +16,8 @@ class Command(BaseCommand):
                 "siape": "1020304",
             },
         )
+        napne.set_password("napne123")
+        napne.save(update_fields=["password"])
 
         prof1, _ = Usuario.objects.get_or_create(
             email="prof.silva@ifrs.edu.br",
@@ -27,6 +29,8 @@ class Command(BaseCommand):
                 "siape": "2030405",
             },
         )
+        prof1.set_password("prof123")
+        prof1.save(update_fields=["password"])
 
         prof2, _ = Usuario.objects.get_or_create(
             email="prof.souza@ifrs.edu.br",
@@ -38,6 +42,8 @@ class Command(BaseCommand):
                 "siape": "3040506",
             },
         )
+        prof2.set_password("prof123")
+        prof2.save(update_fields=["password"])
 
         curso, _ = Curso.objects.get_or_create(
             codigo="ADS",
@@ -70,5 +76,9 @@ class Command(BaseCommand):
                 "email": "beatriz.ferreira@aluno.ifrs.edu.br",
             },
         )
+
+        for professor in Usuario.objects.filter(perfil=Usuario.Perfil.PROFESSOR):
+            professor.set_password("prof123")
+            professor.save(update_fields=["password"])
 
         self.stdout.write(self.style.SUCCESS("Dados iniciais do MVP carregados com sucesso!"))

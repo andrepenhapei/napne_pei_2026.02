@@ -12,15 +12,17 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import (
     AcompanhamentoSemestral,
+    Curso,
     Disciplina,
     Estudante,
     PEIGeral,
     RegistroPedagogico,
     Usuario,
 )
-from .permissions import IsNapneOrReadOnly, IsProfessorResponsavelOrNapneReadOnly
+from .permissions import IsNapne, IsNapneOrReadOnly, IsProfessorResponsavelOrNapneReadOnly
 from .serializers import (
     AcompanhamentoSemestralSerializer,
+    CursoSerializer,
     DisciplinaSerializer,
     EstudanteSerializer,
     PEIGeralSerializer,
@@ -102,6 +104,7 @@ class DemoLoginView(APIView):
     demo_emails = {
         'napne.restinga@ifrs.edu.br',
         'prof.silva@ifrs.edu.br',
+        'prof.souza@ifrs.edu.br',
     }
 
     def post(self, request):
@@ -128,6 +131,75 @@ class DemoLoginView(APIView):
         return _auth_response(usuario)
 
 
+class ProfessoresView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        professores = Usuario.objects.filter(perfil=Usuario.Perfil.PROFESSOR).order_by('first_name', 'last_name')
+        return Response(UsuarioSerializer(professores, many=True).data)
+
+
+class LoginProfessorView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email', '')
+        password = request.data.get('password', '')
+
+        if not isinstance(email, str) or not isinstance(password, str):
+            return Response(
+                {'detail': 'Informe o e-mail e a senha.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        usuario = Usuario.objects.filter(
+            email=email.strip().lower(),
+            perfil=Usuario.Perfil.PROFESSOR,
+        ).first()
+        if usuario is None or not usuario.check_password(password):
+            return Response(
+                {'detail': 'E-mail ou senha inválidos.'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        return _auth_response(usuario)
+
+
+class ProfessorCadastroView(APIView):
+    permission_classes = [IsNapne]
+
+    def post(self, request):
+        email = str(request.data.get('email', '')).strip().lower()
+        nome = str(request.data.get('nome', '')).strip()
+        sobrenome = str(request.data.get('sobrenome', '')).strip()
+        password = str(request.data.get('password', ''))
+        siape = str(request.data.get('siape', '')).strip()
+
+        if not email or not nome or not password:
+            return Response(
+                {'detail': 'Nome, e-mail e senha são obrigatórios.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if Usuario.objects.filter(email=email).exists():
+            return Response(
+                {'detail': 'Já existe um usuário cadastrado com este e-mail.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        usuario = Usuario(
+            email=email,
+            username=email,
+            first_name=nome,
+            last_name=sobrenome,
+            perfil=Usuario.Perfil.PROFESSOR,
+            siape=siape,
+            area='',
+        )
+        usuario.set_password(password)
+        usuario.save()
+        return Response(UsuarioSerializer(usuario).data, status=status.HTTP_201_CREATED)
+
+
 class DadosApoioView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -144,13 +216,33 @@ class DadosApoioView(APIView):
             Usuario.objects.filter(perfil=Usuario.Perfil.PROFESSOR),
             many=True,
         ).data
+        cursos = CursoSerializer(Curso.objects.all().order_by('nome'), many=True).data
         return Response(
             {
                 'estudantes': estudantes,
                 'disciplinas': disciplinas,
                 'professores': professores,
+                'cursos': cursos,
             }
         )
+
+
+class CursoViewSet(viewsets.ModelViewSet):
+    queryset = Curso.objects.all().order_by('nome')
+    serializer_class = CursoSerializer
+    permission_classes = [IsNapne]
+
+
+class DisciplinaViewSet(viewsets.ModelViewSet):
+    queryset = Disciplina.objects.select_related('curso').all().order_by('nome')
+    serializer_class = DisciplinaSerializer
+    permission_classes = [IsNapne]
+
+
+class EstudanteViewSet(viewsets.ModelViewSet):
+    queryset = Estudante.objects.select_related('curso').all().order_by('nome')
+    serializer_class = EstudanteSerializer
+    permission_classes = [IsNapne]
 
 
 class PEIGeralViewSet(viewsets.ModelViewSet):
