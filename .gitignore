@@ -3,5 +3,4 @@ frontend/dist/
 backend/**/__pycache__/
 backend/db.sqlite3
 backend/.env
-#Documentação/client_secret_*.json
-#"Documentação/Cliente OAuth criado - ID  e CHAVE.txt" 
+
