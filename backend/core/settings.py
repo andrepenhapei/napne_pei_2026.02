@@ -47,7 +47,22 @@ INSTALLED_APPS = [
 ]
 
 # Pesquisar apartir daqui
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+
+# Pesquisar apartir daqui
 SITE_ID = 1
+
+# Configurações de redirecionamento
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+LOGIN_REDIRECT_URL = '/redirecionar/'
+LOGOUT_REDIRECT_URL = FRONTEND_URL
+
+# Opcional: pular a tela intermediária "Você está prestes a fazer login com o Google"
+SOCIALACCOUNT_LOGIN_ON_GET = True
+
 
 # Modelo de usuário personalizado
 AUTH_USER_MODEL = 'usuarios.Usuario'
@@ -64,18 +79,13 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware', # Middleware obrigatório do allauth
 ]
 
-# Pesquisar apartir daqui
-AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
-    'allauth.account.auth_backends.AuthenticationBackend',
-]
-
 # Configurações do Google OAuth2
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'SCOPE': ['profile', 'email'],
         'AUTH_PARAMS': {'access_type': 'online'},
         'OAUTH_PKCE_ENABLED': True,
+        'FETCH_USERINFO': True,
     }
 }
 
@@ -84,10 +94,9 @@ SOCIALACCOUNT_LOGIN_ON_GET = True
 ACCOUNT_LOGOUT_ON_GET = True
 
 # Redirecionamentos
-LOGIN_URL = '/accounts/login/'
+LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/redirecionar/'
-LOGOUT_REDIRECT_URL = '/'
-FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://127.0.0.1:5173').rstrip('/')
+LOGOUT_REDIRECT_URL = FRONTEND_URL
 
 ROOT_URLCONF = 'core.urls'
 

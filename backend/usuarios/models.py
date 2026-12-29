@@ -14,11 +14,32 @@ class Usuario(AbstractUser):
         verbose_name='Perfil de Acesso'
     )
 
+    def perfil_efetivo(self):
+        if self.is_superuser:
+            return self.TipoUsuario.NAPNE
+        return self.tipo
+
     def is_napne(self):
-        return self.tipo == self.TipoUsuario.NAPNE
+        return self.perfil_efetivo() == self.TipoUsuario.NAPNE
 
     def is_professor(self):
         return self.tipo == self.TipoUsuario.PROFESSOR
 
     def __str__(self):
         return f"{self.email or self.username} ({self.get_tipo_display()})"
+
+
+class Disciplina(models.Model):
+    nome = models.CharField(max_length=150)
+    professor = models.ForeignKey(
+        Usuario,
+        on_delete=models.CASCADE,
+        related_name='disciplinas',
+        limit_choices_to={'tipo': Usuario.TipoUsuario.PROFESSOR},
+    )
+
+    class Meta:
+        ordering = ('nome',)
+
+    def __str__(self):
+        return self.nome

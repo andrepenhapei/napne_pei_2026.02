@@ -106,6 +106,10 @@ a { color: inherit; }
 .google-button:hover { border-color: #94a3b8; background: #f8fafc; }
 .google-button:focus-visible { outline: 3px solid #86efac; outline-offset: 3px; }
 .google-icon { width: 19px; height: 19px; flex: 0 0 19px; }
+.dev-profile-links { display: grid; gap: 8px; margin-top: 14px; }
+.dev-profile-links p { margin: 0 0 2px; color: #64748b; font-size: 12px; }
+.profile-button { display: flex; min-height: 44px; align-items: center; justify-content: center; border: 1px solid #86b28a; border-radius: 8px; color: #1b5e20; background: #f7fbf7; font-size: 13px; font-weight: 700; text-decoration: none; }
+.profile-button:hover { background: #edf7ee; }
 .divider { display: flex; align-items: center; gap: 14px; margin: 26px 0 20px; color: #94a3b8; font-size: 11px; }
 .divider::before, .divider::after { height: 1px; flex: 1; background: #e2e8f0; content: ""; }
 .role-note { margin: 0; color: #475569; font-size: 13px; line-height: 1.65; }

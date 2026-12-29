@@ -73,10 +73,23 @@ function LoginPage({ pending = false }) {
               <p><a className="logout-link" href="/accounts/logout/">Sair</a></p>
             </>
           ) : (
-            <a className="google-button" href={GOOGLE_LOGIN_URL}>
-              <GoogleMark />
-              Continuar com o Google
-            </a>
+            <>
+              <a className="google-button" href={GOOGLE_LOGIN_URL}>
+                <GoogleMark />
+                Continuar com o Google
+              </a>
+              {['localhost', '127.0.0.1'].includes(window.location.hostname) && (
+                <div className="dev-profile-links">
+                  <p>Testar perfis localmente</p>
+                  <a className="profile-button" href="/api/login-desenvolvimento/?role=NAPNE">
+                    Entrar como NAPNE
+                  </a>
+                  <a className="profile-button" href="/api/login-desenvolvimento/?role=PROFESSOR">
+                    Entrar como Professor
+                  </a>
+                </div>
+              )}
+            </>
           )}
 
           {!pending && (
@@ -151,6 +164,13 @@ function Dashboard({ role }) {
       <section className="dashboard-card">
         <p>Bem-vindo(a), <strong>{result.data.name}</strong>.</p>
         <p>{result.data.email}</p>
+        <p><strong>Escopo de acesso:</strong> {result.data.scope}</p>
+        {role === 'PROFESSOR' && (
+          <p>Este perfil permite visualizar e editar apenas as disciplinas atribuídas ao seu usuário.</p>
+        )}
+        {result.data.disciplinas?.length > 0 && (
+          <p><strong>Disciplinas:</strong> {result.data.disciplinas.map((disciplina) => disciplina.nome).join(', ')}</p>
+        )}
       </section>
     </main>
   );
