@@ -43,3 +43,73 @@ class Disciplina(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class Estudante(models.Model):
+    nome = models.CharField(max_length=150)
+    matricula = models.CharField(max_length=30, unique=True)
+    curso = models.CharField(max_length=150, blank=True)
+    turno = models.CharField(max_length=100, blank=True)
+    necessidades_especificas = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ('nome', 'matricula')
+
+    def __str__(self):
+        return f'{self.nome} ({self.matricula})'
+
+
+class PeiGeral(models.Model):
+    estudante = models.OneToOneField(
+        Estudante,
+        on_delete=models.CASCADE,
+        related_name='pei_geral',
+    )
+    data_criacao = models.DateField()
+    diagnostico_institucional = models.TextField(blank=True)
+    historico_pedagogico = models.TextField(blank=True)
+    criado_por = models.ForeignKey(
+        Usuario,
+        on_delete=models.PROTECT,
+        related_name='peis_gerais_criados',
+    )
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'PEI Geral - {self.estudante.nome}'
+
+
+class AcompanhamentoSemestral(models.Model):
+    class Status(models.TextChoices):
+        ATIVO = 'ATIVO', 'Ativo'
+        CONCLUIDO = 'CONCLUIDO', 'Concluído'
+        EM_ANDAMENTO = 'EM_ANDAMENTO', 'Em andamento'
+        PENDENTE = 'PENDENTE', 'Pendente'
+
+    estudante = models.ForeignKey(
+        Estudante,
+        on_delete=models.CASCADE,
+        related_name='acompanhamentos',
+    )
+    periodo_letivo = models.CharField(max_length=20)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.ATIVO,
+    )
+    disciplina = models.ForeignKey(
+        Disciplina,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='acompanhamentos',
+    )
+    planejamento_pedagogico = models.TextField(blank=True)
+    parecer_desenvolvimento = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ('-periodo_letivo', 'disciplina__nome')
+
+    def __str__(self):
+        disciplina = self.disciplina.nome if self.disciplina else 'Sem disciplina'
+        return f'{self.estudante.nome} - {disciplina} ({self.periodo_letivo})'
